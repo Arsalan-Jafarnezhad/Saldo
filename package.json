@@ -1,7 +1,7 @@
 {
     "name": "saldo",
     "private": true,
-    "version": "1.0.0",
+    "version": "0.2.0",
     "scripts": {
         "build": "npx @tailwindcss/cli -i ./src/ui/static/styles/economy/input.css -o ./src/ui/static/styles/tailwind.css -m"
     },

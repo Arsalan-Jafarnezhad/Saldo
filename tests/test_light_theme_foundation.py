@@ -146,7 +146,7 @@ def test_light_theme_text_and_daisyui_pairs_meet_wcag_aa() -> None:
 def test_light_theme_is_prepared_but_not_selectable_or_default() -> None:
     html = INDEX.read_text(encoding="utf-8")
     manager = MANAGER.read_text(encoding="utf-8")
-    source = INPUT.read_text(encoding="utf-8")
+    source = " ".join(INPUT.read_text(encoding="utf-8").split())
     assert '<html lang="en" data-theme="dark">' in html
     assert '<meta name="color-scheme" content="dark">' in html
     assert "SUPPORTED_THEMES = Object.freeze(['dark'])" in manager

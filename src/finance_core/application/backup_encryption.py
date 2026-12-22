@@ -38,7 +38,7 @@ def _crypto_primitives():
     except ImportError as exc:  # pragma: no cover - environment-specific packaging guard
         raise RuntimeError(
             "Encrypted backups require the 'cryptography' package. "
-            "Install requirements/requirements-backup.txt."
+            "Install the runtime dependencies from requirements/base.txt."
         ) from exc
     return Cipher, algorithms, modes, Scrypt, InvalidTag
 

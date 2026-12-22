@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.2.0] - 2026-12-23
+
+### Fixed
+- Corrected Tailwind content-scan paths so the HTML entry point and all nested JavaScript modules are scanned from the CSS source directory.
+- Added a local Material Symbols stylesheet backed by the already-bundled WOFF2 font, and removed the missing IranSans font-face reference.
+- Corrected Theme regression tests to normalize CSS whitespace before checking the staged theme configuration.
+- Corrected the encrypted-backup dependency guidance to reference the actual runtime requirements file.
+
+### Changed
+- Aligned Python, npm, lockfile, README, and Changelog metadata at `0.2.0`; UI version labels continue to read the Python runtime version.
+- Added the missing finance-core subpackages and UI runtime assets to the Python distribution configuration.
+- Declared `cryptography` as a runtime dependency and added the `saldo` console-script alias while preserving the legacy entry point.
+- Updated the project documentation and display labels to the Saldo brand while retaining the legacy application-data directory.
+
 ## [1.1.0] - 2026-11-05
 
 ### Added

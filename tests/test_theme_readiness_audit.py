@@ -227,7 +227,7 @@ def test_dark_only_theme_configuration_is_consistent_across_layers() -> None:
     html = INDEX.read_text(encoding="utf-8")
     manager = THEME_MANAGER.read_text(encoding="utf-8")
     tokens = TOKENS.read_text(encoding="utf-8")
-    theme_source = THEME_SOURCE.read_text(encoding="utf-8")
+    theme_source = " ".join(THEME_SOURCE.read_text(encoding="utf-8").split())
 
     assert re.search(r'<html[^>]+data-theme="dark"', html)
     assert '<meta name="color-scheme" content="dark">' in html

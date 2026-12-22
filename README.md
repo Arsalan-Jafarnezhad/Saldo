@@ -1,18 +1,19 @@
-# AxiomLite Economy
+# Saldo
+
+**Current version:** `0.2.0`
 
 A local-first personal finance desktop application built with **Python, PyWebView, HTML, Tailwind CSS, daisyUI, and vanilla JavaScript**.
 
-The original economy engine has been retained: SQLite persistence, income/expense tracking, saved counterparties, USDT and gold holdings, background price refresh, and ledger import/export are handled by Python. The desktop interface is a local HTML application that communicates with Python through the PyWebView JavaScript API.
+The Python finance engine owns SQLite persistence, transaction validation, financial calculations, price services, and import/export. The desktop interface is a local HTML application that communicates with Python through a narrow PyWebView API adapter.
 
-> The archive's original filename was `economy analyzer.zip`; the actual project name is **AxiomLite Economy**.
+The Python distribution identifier remains `axiomlite-economy` for technical compatibility. The application brand and npm package name are **Saldo**.
 
 ## Requirements
 
-- Python 3.11+
-- A supported PyWebView GUI backend (WebView2 on Windows; GTK or Qt on Linux; Cocoa on macOS)
-- Node.js and npm for building the frontend stylesheet
-- Tailwind CSS and daisyUI installed/configured by the project owner
-- CoreUI brand icons and Material Symbols Rounded imported by the project owner
+- Python 3.11+.
+- A supported PyWebView GUI backend (WebView2 on Windows; GTK or Qt on Linux; Cocoa on macOS).
+- Node.js 20+ and npm are required only when rebuilding the frontend stylesheet.
+- The checked-in `package-lock.json` pins the frontend build dependency graph.
 
 ## Run the desktop app
 
@@ -23,7 +24,7 @@ python -m venv .venv
 # macOS / Linux
 source .venv/bin/activate
 
-pip install -r requirements.txt
+pip install -r requirements/base.txt
 python main.py
 ```
 
@@ -31,68 +32,65 @@ PyWebView uses the system webview. On Windows, install the Microsoft Edge WebVie
 
 ## Frontend assets
 
-The frontend is intentionally dependency-light: it uses plain HTML and modular vanilla JavaScript. There is no React, Vue, or frontend bundler requirement.
+The frontend uses plain HTML and modular vanilla JavaScript. It does not require React, Vue, or a runtime asset server.
 
-- HTML entry point: `src/ui/templates/index.html`
-- JavaScript: `src/ui/static/scripts/economy/app.js`
-- Custom styles: `src/ui/static/styles/custom.css`
-- Tailwind/daisyUI input: `src/ui/static/styles/economy/input.css`
-- Tailwind build output: `src/ui/static/styles/tailwind.css`
+- HTML entry point: `src/ui/index.html`.
+- JavaScript modules: `src/ui/static/scripts/`.
+- Custom styles: `src/ui/static/styles/custom.css`.
+- Design tokens: `src/ui/static/styles/tokens.css`.
+- Tailwind/daisyUI input: `src/ui/static/styles/economy/input.css`.
+- Tailwind build output: `src/ui/static/styles/tailwind.css`.
 
-The framework and icon imports have deliberately **not** been added. Wire your Tailwind CSS / daisyUI imports and plugin configuration in `input.css`, then build the stylesheet:
-
-```bash
-npm run build:css
-```
-
-Use the rounded Material Symbols family for the `material-symbols-rounded` class. CoreUI is reserved for brand and flag glyphs. The GitHub, Telegram, and LinkedIn links specifically use CoreUI brand classes (`cib-github`, `cib-telegram`, and `cib-linkedin`); their former PNG files are no longer used.
-
-During frontend development, use:
+Install the exact frontend dependencies and rebuild the stylesheet from the repository root:
 
 ```bash
-npm run watch:css
+npm ci
+npm run build
 ```
+
+Material Symbols and CoreUI styles/fonts are bundled locally. Saldo does not request external UI assets at runtime.
+
+## Build and verify a distribution
+
+The application version is defined in one Python source file (`src/version.py`). The npm manifest, lockfile, and Changelog are kept synchronized with it. UI version labels are populated at runtime from Python application state, and the Python distribution metadata reads this value dynamically.
+
+```bash
+python -m pip install -r requirements/dev.txt
+python -m build
+```
+
+Inspect the resulting wheel before distributing it. It must contain `axiomlite_economy/finance_core/`, `axiomlite_economy/ui/index.html`, every JavaScript module, and the CSS/font/vendor assets under `axiomlite_economy/ui/static/`. For an installation check, install the wheel in a separate clean virtual environment and verify that `import axiomlite_economy.finance_core` succeeds before launching the `saldo` command.
 
 ## Project structure
 
 ```text
-AxiomLite-Economy/
+Saldo/
 ├── config/
-│   ├── __init__.py
-│   ├── app.py                 # Static application/window configuration
-│   └── paths.py               # OS data paths and bundled resources
-├── assets/
-│   └── images/
-│       └── icon.ico
+│   ├── app.py                 # Application identity and window settings
+│   ├── paths.py               # OS data paths and bundled resources
+│   └── runtime.py             # Validated desktop-window configuration
 ├── src/
-│   ├── backend/
-│   │   └── api.py             # PyWebView JavaScript/Python bridge
+│   ├── backend/api.py         # PyWebView JavaScript/Python bridge
+│   ├── finance_core/
+│   │   ├── application/       # Use cases, ports, backup and restore
+│   │   ├── infrastructure/    # SQLite repository and price adapters
+│   │   ├── pricing/            # Price-domain contracts
+│   │   └── *.py                # Finance engine modules
 │   ├── ui/
-│   │   ├── templates/
-│   │   │   └── index.html
+│   │   ├── index.html
 │   │   └── static/
-│   │       ├── scripts/economy/app.js
-│   │       └── styles/
-│   │           ├── custom.css
-│   │           ├── tailwind.css
-│   │           └── economy/input.css
-│   ├── config.py              # Runtime paths and OS data directory
-│   ├── core.py                # Transactions, users, and financial aggregates
-│   ├── db.py                  # SQLite schema and migrations
-│   ├── economy.py             # Economy facade
-│   ├── exporters.py
-│   ├── importers.py
-│   ├── ledger.py
-│   ├── price.py
-│   ├── price_service.py
-│   ├── settings.py
-│   └── version.py
+│   │       ├── scripts/       # API, components, pages, state and theme
+│   │       └── styles/        # Design tokens, themes, vendor and generated CSS
+│   └── version.py             # Canonical application version
 ├── tests/
+│   └── js/                    # Node.js frontend tests
 ├── main.py
 ├── package.json
+├── package-lock.json
 ├── pyproject.toml
-├── requirements.txt
-└── requirements-dev.txt
+└── requirements/
+    ├── base.txt
+    └── dev.txt
 ```
 
 ## Backend/frontend boundary
@@ -106,13 +104,11 @@ The frontend only collects input and renders data. Python remains responsible fo
 - live/cached/fallback price handling;
 - importing and exporting supported ledger formats.
 
-`src/backend/api.py` is the only interface the browser layer should use for application operations. It returns JSON-safe dictionaries and serializes database access because PyWebView dispatches JavaScript API calls on worker threads.
+`src/backend/api.py` is the only interface the browser layer should use for application operations. It returns JSON-safe dictionaries and delegates use cases to `src/finance_core/application/`. The finance core does not depend on PyWebView or browser APIs.
 
 ## Local data and privacy
 
-There is intentionally **no project `data/` directory** in this archive. Existing personal database or settings files were not included.
-
-At runtime, mutable data is stored in the current user's application-data directory:
+There is intentionally no project-local data directory. At runtime, mutable data is stored in the current user's application-data directory. Its name deliberately remains `AxiomLite Economy` so existing installations keep using their current data after the display-brand change:
 
 | Platform | Directory |
 | --- | --- |
@@ -120,25 +116,21 @@ At runtime, mutable data is stored in the current user's application-data direct
 | macOS | `~/Library/Application Support/AxiomLite Economy/` |
 | Linux | `$XDG_DATA_HOME/AxiomLite Economy/` or `~/.local/share/AxiomLite Economy/` |
 
-The directory contains:
+The directory contains the SQLite database, settings, and price-cache files. Those user files are not included in source or distribution archives.
 
-- `database.sqlite3` — saved users and transactions;
-- `settings.json` — starting balance and starting asset amounts;
-- `price_cache.txt` and `price_cache_meta.json` — last known market-price values and metadata.
+## Existing functionality
 
-The database and settings are created on first launch. Nothing in the private runtime directory is bundled in the source archive.
-
-## Existing functionality retained
-
-- Income and expense transactions with date, person, and description.
-- User/counterparty creation, renaming, and deletion.
-- USDT and 18K gold purchase/sale tracking by quantity.
-- Investment transfers excluded from regular cash-flow totals.
+- Income and expense transactions with dates, contacts, and descriptions.
+- Contact creation, renaming, deletion, and category preferences.
+- USDT and 18K gold holding tracking.
 - Net-worth and monthly cash-flow calculations.
-- Background USDT/gold price refresh with cached/fallback status.
+- Background price refresh with cached/fallback status.
 - Import: TXT, CSV, JSON, TOML, YAML, SQL, SQLite.
 - Export: TXT, CSV, JSON, TOML, YAML, SQL.
+- Integrity-checked backups, password-protected backup archives, and guarded restore/recovery.
 
-## Current rewrite scope
+## Architecture and future work
 
-This pass focuses on replacing Tkinter, restructuring the UI/backend boundary, and redesigning the first-pass interface. Localization, a broader test redesign, settings UI, packaging polish, and later feature work are intentionally left for subsequent iterations.
+Python remains the authoritative application and finance layer. Selected computational hot spots may be implemented in Rust in the future, but only after profiling demonstrates a measurable benefit. Any Rust integration should sit behind a narrow, testable computation boundary; this is not a plan to rewrite the complete finance core.
+
+The current engineering focus is distribution integrity, modular UI templates/styles, regression coverage, and a reliable desktop release process.

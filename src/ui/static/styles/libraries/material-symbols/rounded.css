@@ -1,0 +1,10 @@
+/* Local Material Symbols Rounded font registration.
+ * The icon utility class itself is defined in the Tailwind input stylesheet.
+ */
+@font-face {
+  font-family: "Material Symbols Rounded";
+  src: url("../../material-symbols-rounded.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 700;
+  font-display: block;
+}

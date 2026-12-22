@@ -1,6 +1,6 @@
 # Runtime dependencies
-pywebview
-httpx
-PyYAML
-tomli_w
-cryptography
+pywebview>=5.4
+httpx>=0.27
+PyYAML>=6.0
+tomli_w>=1.0
+cryptography>=42.0
