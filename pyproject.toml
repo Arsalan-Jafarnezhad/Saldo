@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "axiomlite-economy"
+dynamic = ["version"]
+description = "A PyWebView desktop app for personal money management with USDT and gold tracking."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = [
+    "pywebview>=5.4",
+    "httpx>=0.27",
+    "PyYAML>=6.0",
+    "tomli_w>=1.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "build>=1.2"]
+
+[project.gui-scripts]
+axiomlite-economy = "axiomlite_economy.ui.app:main"
+
+[tool.setuptools]
+package-dir = { "axiomlite_economy" = "src" }
+packages = [
+    "axiomlite_economy",
+    "axiomlite_economy.backend",
+    "axiomlite_economy.ui",
+    "config",
+]
+
+[tool.setuptools.package-data]
+axiomlite_economy = [
+    "ui/templates/*.html",
+    "ui/static/styles/*.css",
+    "ui/static/styles/economy/*.css",
+    "ui/static/scripts/economy/*.js",
+]
+
+[tool.setuptools.dynamic]
+version = { attr = "axiomlite_economy.version.__version__" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

@@ -1,0 +1,13 @@
+{
+    "name": "saldo",
+    "private": true,
+    "version": "1.0.0",
+    "scripts": {
+        "build": "npx @tailwindcss/cli -i ./src/ui/static/styles/economy/input.css -o ./src/ui/static/styles/tailwind.css -m"
+    },
+    "dependencies": {
+        "@tailwindcss/cli": "^4.3.5",
+        "daisyui": "^5.8.3",
+        "material-symbols": "^0.51.0"
+    }
+}

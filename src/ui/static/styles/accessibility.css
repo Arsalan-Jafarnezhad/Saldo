@@ -1,0 +1,121 @@
+/*
+ * Accessibility layer for the Saldo desktop UI.
+ * Loaded after tokens.css and custom.css so these rules can improve interaction
+ * affordances without rewriting the existing component layout.
+ */
+
+/* A visible, high-contrast keyboard indicator for interactive elements. */
+:where(
+  a[href],
+  button:not(:disabled),
+  input:not(:disabled),
+  select:not(:disabled),
+  textarea:not(:disabled),
+  summary,
+  [tabindex]:not([tabindex="-1"])
+):focus-visible {
+  outline: var(--saldo-focus-outline-width) solid var(--saldo-focus-outline);
+  outline-offset: var(--saldo-focus-outline-offset);
+}
+
+/* custom.css deliberately resets this select's default outline. Restore it for
+   keyboard navigation with a selector specific enough to win that reset. */
+.year-picker select:focus-visible {
+  outline: var(--saldo-focus-outline-width) solid var(--saldo-focus-outline);
+  outline-offset: var(--saldo-focus-outline-offset);
+  border-radius: var(--saldo-radius-sm);
+}
+
+:where(button:disabled, input:disabled, select:disabled, textarea:disabled) {
+  cursor: not-allowed;
+}
+
+/* Explicit placeholder color avoids low-contrast browser defaults. */
+:where(input, textarea)::placeholder {
+  color: var(--saldo-text-placeholder);
+  opacity: 1;
+}
+
+/* Several legacy helper labels used muted one-off colors. Consolidate the most
+   important small-copy roles onto a contrast-checked semantic token. */
+.sidebar-caption,
+.sidebar-footer,
+.breadcrumb,
+.metric-foot,
+.chart-y-tick,
+.chart-axis-unit,
+.chart-month-label,
+.chart-legend,
+.holding-identity small,
+.holding-value small,
+.table-empty,
+.empty-state,
+.supported-formats span,
+.export-format small,
+.app-footer {
+  color: var(--saldo-text-caption);
+}
+
+.sidebar-caption {
+  font-size: 10px;
+}
+
+.chart-axis-unit {
+  font-size: 9px;
+}
+
+.chart-month-label {
+  font-size: 10px;
+}
+
+.table-empty,
+.empty-state {
+  font-size: 11px;
+}
+
+::selection {
+  color: var(--saldo-selection-foreground);
+  background: var(--saldo-selection-background);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --saldo-border-subtle: #4a5b74;
+    --saldo-border-strong: #64748b;
+    --saldo-text-caption: #a5b1c3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+}
+
+@media (forced-colors: active) {
+  :focus-visible {
+    outline-color: Highlight;
+  }
+
+  .status-dot {
+    border: 1px solid CanvasText;
+  }
+}

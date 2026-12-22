@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Personal Finance</title>
+  <!-- Framework/icon imports are intentionally left to the project owner. -->
+  <link rel="stylesheet" href="static/styles/tailwind.css">
+  <link rel="stylesheet" href="static/styles/tokens.css">
+  <link rel="stylesheet" href="static/styles/custom.css">
+  <link rel="stylesheet" href="static/styles/light-theme.css">
+  <link rel="stylesheet" href="static/styles/accessibility.css">
+  <link rel="stylesheet" href="static/styles/libraries/material-symbols/rounded.css">
+    <link rel="stylesheet" href="static/styles/libraries/coreui/brand.css">
+    <link rel="stylesheet" href="static/styles/libraries/coreui/flag.css">
+  <script defer src="static/scripts/theme/manager.js"></script>
+  <script defer src="static/scripts/api/contracts.js"></script>
+  <script defer src="static/scripts/api/client.js"></script>
+  <script defer src="static/scripts/state/store.js"></script>
+  <script defer src="static/scripts/components/toast.js"></script>
+  <script defer src="static/scripts/components/dialog.js"></script>
+  <script defer src="static/scripts/components/form.js"></script>
+  <script defer src="static/scripts/pages/transactions.js"></script>
+  <script defer src="static/scripts/pages/contacts.js"></script>
+  <script defer src="static/scripts/pages/dashboard.js"></script>
+  <script defer src="static/scripts/pages/overview.js"></script>
+  <script defer src="static/scripts/economy/app.js"></script>
+  <style>
+    .contact-type-badge { display:inline-flex; align-items:center; border-radius:999px; padding:3px 9px; font-size:11px; font-weight:700; line-height:1.5; white-space:nowrap; }
+    .contact-color-settings { display:flex; flex-wrap:wrap; gap:14px; align-items:end; }
+    .contact-color-option { display:flex; align-items:center; gap:8px; font-size:13px; }
+    .contact-color-option input[type="color"] { width:38px; height:34px; padding:3px; border:1px solid var(--saldo-border-control); border-radius:8px; background:transparent; cursor:pointer; }
+    .payment-detail-head { display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:16px; padding-bottom:20px; border-bottom:1px solid color-mix(in srgb, currentColor 12%, transparent); }
+    .payment-detail-amount { display:block; margin-top:12px; font-size:clamp(25px, 4vw, 36px); font-weight:800; letter-spacing:-.03em; }
+    .payment-reference { padding:9px 12px; border-radius:10px; background:color-mix(in srgb, currentColor 7%, transparent); font-size:12px; }
+    .payment-detail-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:14px; padding:20px 0; }
+    .payment-detail-field { min-width:0; padding:13px; border-radius:10px; background:color-mix(in srgb, currentColor 4%, transparent); }
+    .payment-detail-field span { display:block; margin-bottom:6px; opacity:.68; font-size:12px; }
+    .payment-detail-field strong { display:block; overflow-wrap:anywhere; font-size:14px; }
+    .payment-detail-description { padding:14px; border-radius:10px; background:color-mix(in srgb, currentColor 4%, transparent); }
+    .payment-detail-description span { display:block; margin-bottom:6px; opacity:.68; font-size:12px; }
+    .payment-detail-note { margin-top:12px; font-size:11px; opacity:.62; }
+    @media print {
+      @page { margin: 16mm; }
+      body * { visibility:hidden !important; }
+      #page-payment-detail, #page-payment-detail * { visibility:visible !important; }
+      #page-payment-detail { display:block !important; position:absolute !important; inset:0 auto auto 0 !important; width:100% !important; padding:0 !important; }
+      #page-payment-detail .payment-detail-actions, #page-payment-detail .page-heading button { display:none !important; }
+      #page-payment-detail .panel { box-shadow:none !important; border:1px solid var(--saldo-print-border) !important; background:var(--saldo-print-surface) !important; color:var(--saldo-print-text) !important; }
+      #page-payment-detail .payment-detail-field, #page-payment-detail .payment-detail-description, #page-payment-detail .payment-reference { background:var(--saldo-print-surface-muted) !important; color:var(--saldo-print-text) !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-base-100 text-base-content">
+  <div id="app-shell" class="app-shell">
+    <aside id="sidebar" class="sidebar">
+      <div class="brand-block">
+        <div class="brand-mark"><span class="material-symbols-rounded">account_balance_wallet</span></div>
+        <div class="brand-copy">
+          <strong data-product-name>Personal Finance</strong>
+          <span>PERSONAL FINANCE</span>
+        </div>
+        <button id="sidebar-close" class="icon-button mobile-only" type="button" aria-label="Close navigation">
+          <span class="material-symbols-rounded">close</span>
+        </button>
+      </div>
+
+      <div class="sidebar-caption">WORKSPACE</div>
+      <nav class="nav-list" aria-label="Main navigation">
+        <button class="nav-item active" type="button" data-page="dashboard">
+          <span class="material-symbols-rounded">space_dashboard</span><span>Dashboard</span>
+        </button>
+        <button class="nav-item" type="button" data-page="transactions">
+          <span class="material-symbols-rounded">receipt_long</span><span>Transactions</span>
+          <span id="transaction-count" class="nav-count">0</span>
+        </button>
+        <button class="nav-item" type="button" data-page="add-transaction">
+          <span class="material-symbols-rounded">add_circle</span><span>Add transaction</span>
+        </button>
+        <button class="nav-item" type="button" data-page="users">
+          <span class="material-symbols-rounded">group</span><span>Contacts</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-caption sidebar-caption-spaced">ANALYTICS</div>
+      <nav class="nav-list" aria-label="Analytics navigation">
+        <button class="nav-item" type="button" data-page="overview">
+          <span class="material-symbols-rounded">monitoring</span><span>Financial overview</span>
+        </button>
+        <button class="nav-item" type="button" data-page="data">
+          <span class="material-symbols-rounded">database</span><span>Import &amp; export</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-status">
+          <span class="status-dot"></span>
+          <div><strong>Local database</strong><small>Your data stays on this device</small></div>
+        </div>
+        <div class="social-links" aria-label="Social links">
+          <a href="https://github.com/arsalan-jafarnezhad/" target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub"><i class="cib cib-github"></i></a>
+          <a href="https://t.me/axiomlite/" target="_blank" rel="noreferrer" aria-label="Telegram" title="Telegram"><i class="cib cib-telegram"></i></a>
+          <a href="https://linkedin.com/in/arsalan-jafarnezhad/" target="_blank" rel="noreferrer" aria-label="LinkedIn" title="LinkedIn"><i class="cib cib-linkedin"></i></a>
+        </div>
+        <div class="sidebar-footer">
+          <span data-product-name>Personal Finance</span>
+          <span id="app-version">v1.1.0</span>
+        </div>
+      </div>
+    </aside>
+
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-leading">
+          <button id="sidebar-open" class="icon-button mobile-only" type="button" aria-label="Open navigation">
+            <span class="material-symbols-rounded">menu</span>
+          </button>
+          <div class="breadcrumb"><span>Workspace</span><span class="material-symbols-rounded">chevron_right</span><strong id="page-name">Dashboard</strong></div>
+        </div>
+        <div class="topbar-actions">
+          <label class="year-picker" for="year-select">
+            <span class="material-symbols-rounded">calendar_month</span>
+            <select id="year-select" class="select select-sm" aria-label="Selected year"></select>
+          </label>
+          <button id="refresh-button" class="btn btn-ghost btn-sm" type="button">
+            <span class="material-symbols-rounded">refresh</span><span class="desktop-label">Refresh</span>
+          </button>
+          <button id="quick-add-button" class="btn btn-primary btn-sm" type="button" aria-label="New transaction">
+            <span class="material-symbols-rounded" aria-hidden="true">add</span><span class="desktop-label">New transaction</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="content-wrap">
+        <section id="page-dashboard" class="page-section active">
+          <div class="page-heading heading-with-action">
+            <div>
+              <p class="eyebrow">YOUR FINANCIAL SNAPSHOT</p>
+              <h1>Dashboard</h1>
+              <p class="page-description">A clear picture of your money, activity, and investments.</p>
+            </div>
+            <div class="price-status" id="price-status"><span class="status-dot"></span><span>Loading prices</span></div>
+          </div>
+
+          <div class="metrics-grid">
+            <article class="metric-card metric-primary">
+              <div class="metric-top"><span>Net worth</span><span class="metric-icon"><span class="material-symbols-rounded">account_balance</span></span></div>
+              <strong id="metric-net-worth" class="metric-value">—</strong>
+              <span class="metric-foot" id="metric-net-worth-usdt">— USD equivalent</span>
+            </article>
+            <article class="metric-card">
+              <div class="metric-top"><span>Cash flow</span><span class="metric-icon icon-green"><span class="material-symbols-rounded">swap_vert</span></span></div>
+              <strong id="metric-cash-flow" class="metric-value">—</strong>
+              <span class="metric-foot">Selected year · income minus expenses</span>
+            </article>
+            <article class="metric-card">
+              <div class="metric-top"><span>Total income</span><span class="metric-icon icon-green"><span class="material-symbols-rounded">trending_up</span></span></div>
+              <strong id="metric-income" class="metric-value">—</strong>
+              <span class="metric-foot">Regular income transactions</span>
+            </article>
+            <article class="metric-card">
+              <div class="metric-top"><span>Total expenses</span><span class="metric-icon icon-red"><span class="material-symbols-rounded">trending_down</span></span></div>
+              <strong id="metric-expenses" class="metric-value">—</strong>
+              <span class="metric-foot">Regular expense transactions</span>
+            </article>
+          </div>
+
+          <div class="dashboard-grid">
+            <article class="panel chart-panel">
+              <div class="panel-heading chart-heading">
+                <div><h2>Monthly cash flow</h2><p>Regular income and expenses during the selected year</p></div>
+                <div class="chart-filters">
+                  <label class="filter-check"><input id="chart-usdt" type="checkbox"><span class="filter-dot dot-blue"></span>USDT</label>
+                  <label class="filter-check"><input id="chart-gold" type="checkbox"><span class="filter-dot dot-purple"></span>Gold</label>
+                </div>
+              </div>
+              <div id="monthly-chart" class="monthly-chart" aria-label="Monthly cash flow chart"></div>
+              <div class="chart-legend"><span><i class="legend-swatch swatch-green"></i>Positive cash flow</span><span><i class="legend-swatch swatch-red"></i>Negative cash flow</span></div>
+            </article>
+
+            <article class="panel holdings-panel">
+              <div class="panel-heading"><div><h2>Asset holdings</h2><p>Current tracked quantities</p></div><span class="material-symbols-rounded panel-heading-icon">pie_chart</span></div>
+              <div class="holding-row"><div class="holding-identity"><span class="holding-symbol symbol-usdt">₮</span><div><strong>USDT</strong><small>Tether USD</small></div></div><div class="holding-value"><strong id="holding-usdt">—</strong><small id="holding-usdt-value">—</small></div></div>
+              <div class="holding-row"><div class="holding-identity"><span class="holding-symbol symbol-gold"><span class="material-symbols-rounded">toll</span></span><div><strong>Gold</strong><small>18K · grams</small></div></div><div class="holding-value"><strong id="holding-gold">—</strong><small id="holding-gold-value">—</small></div></div>
+              <div class="holdings-divider"></div>
+              <div class="price-line"><span>USDT price</span><strong id="holding-usdt-price">—</strong></div>
+              <div class="price-line"><span>Gold / gram</span><strong id="holding-gold-price">—</strong></div>
+              <button id="price-refresh" class="btn btn-outline btn-sm price-refresh" type="button"><span class="material-symbols-rounded">sync</span>Refresh prices</button>
+            </article>
+          </div>
+
+          <article class="panel recent-panel">
+            <div class="panel-heading"><div><h2>Recent transactions</h2><p>Your latest activity for the selected year</p></div><button class="btn btn-ghost btn-sm" type="button" data-page="transactions">View all <span class="material-symbols-rounded">arrow_forward</span></button></div>
+            <div id="recent-transactions" class="table-wrap"></div>
+          </article>
+        </section>
+
+        <section id="page-transactions" class="page-section">
+          <div class="page-heading heading-with-action"><div><p class="eyebrow">LEDGER</p><h1>Transactions</h1><p class="page-description">Review and manage every recorded transaction for the selected year.</p></div><button class="btn btn-primary" type="button" data-page="add-transaction"><span class="material-symbols-rounded">add</span>Add transaction</button></div>
+          <article class="panel table-panel">
+            <div class="table-toolbar"><div class="search-box"><span class="material-symbols-rounded">search</span><input id="transaction-search" class="input input-bordered input-sm" type="search" placeholder="Search description or person..."></div><div class="toolbar-filters"><select id="transaction-type-filter" class="select select-bordered select-sm"><option value="all">All types</option><option value="income">Income</option><option value="expense">Expense</option></select><select id="transaction-asset-filter" class="select select-bordered select-sm"><option value="all">All transactions</option><option value="regular">Regular only</option><option value="assets">Investments only</option></select></div></div>
+            <div id="transactions-table" class="table-wrap"></div>
+            <div id="transactions-empty" class="empty-state hidden"><span class="material-symbols-rounded">receipt_long</span><strong>No transactions found</strong><p>Try changing your search or filters.</p></div>
+          </article>
+        </section>
+
+        <section id="page-payment-detail" class="page-section">
+          <div class="page-heading heading-with-action">
+            <div><p class="eyebrow">LEDGER RECORD</p><h1>Payment details</h1><p id="payment-detail-subtitle" class="page-description">Review the complete transaction record.</p></div>
+            <button class="btn btn-ghost" type="button" data-page="transactions"><span class="material-symbols-rounded">arrow_back</span>Back to transactions</button>
+          </div>
+          <article class="panel" id="payment-detail-panel">
+            <div id="payment-detail-content" aria-live="polite"></div>
+            <div id="payment-detail-actions" class="form-actions payment-detail-actions"></div>
+          </article>
+        </section>
+
+        <section id="page-add-transaction" class="page-section">
+          <div class="page-heading"><p class="eyebrow">LEDGER ENTRY</p><h1 id="transaction-form-title">Add transaction</h1><p class="page-description">Record income, expenses, or an investment transfer.</p></div>
+          <div class="form-layout">
+            <form id="transaction-form" class="panel transaction-form" autocomplete="off">
+              <input id="transaction-id" type="hidden">
+              <div class="form-section-title"><span class="material-symbols-rounded">edit_note</span><div><h2>Transaction details</h2><p>Enter the basic information below.</p></div></div>
+              <div class="type-selector"><label class="type-option income-option"><input type="radio" name="transaction-type" value="income" checked><span class="material-symbols-rounded">south_west</span><span>Income</span></label><label class="type-option expense-option"><input type="radio" name="transaction-type" value="expense"><span class="material-symbols-rounded">north_east</span><span>Expense</span></label></div>
+              <div class="form-grid">
+                <label class="form-control form-span-2"><span class="label-text">Amount <b>*</b></span><div class="input-with-suffix"><input id="transaction-amount" class="input input-bordered" inputmode="decimal" placeholder="0" required><span>Toman</span></div></label>
+                <label class="form-control"><span class="label-text">Date <b>*</b></span><input id="transaction-date" class="input input-bordered" type="date" required></label>
+                <div class="form-control">
+                  <span id="transaction-user-label" class="label-text">Counterparty</span>
+                  <div class="flex gap-2">
+                    <select id="transaction-user" class="select select-bordered flex-1"><option value="">No contact selected</option></select>
+                    <button id="add-transaction-user-button" class="btn btn-outline btn-square" type="button" title="Add contact" aria-label="Add contact"><span class="material-symbols-rounded">person_add</span></button>
+                  </div>
+                </div>
+                <label class="form-control form-span-2"><span class="label-text">Description</span><input id="transaction-reason" class="input input-bordered" placeholder="e.g. Monthly salary, groceries..."></label>
+              </div>
+              <div class="form-section-title asset-section-title"><span class="material-symbols-rounded">savings</span><div><h2>Investment details <span class="optional-label">OPTIONAL</span></h2><p>Use this for USDT or gold purchases and sales.</p></div></div>
+              <div class="form-grid asset-fields">
+                <label class="form-control"><span class="label-text">Asset</span><select id="transaction-asset" class="select select-bordered"><option value="">Regular transaction</option><option value="USDT">USDT</option><option value="GOLD">Gold (18K)</option></select></label>
+                <label class="form-control"><span class="label-text">Quantity</span><input id="transaction-quantity" class="input input-bordered" inputmode="decimal" placeholder="e.g. 12.5" disabled></label>
+              </div>
+              <div class="form-actions"><button id="cancel-edit-button" class="btn btn-ghost hidden" type="button" data-page="transactions">Cancel</button><button class="btn btn-primary" type="submit"><span class="material-symbols-rounded">save</span><span id="transaction-submit-label">Save transaction</span></button></div>
+            </form>
+            <aside class="form-aside"><div class="hint-card"><span class="material-symbols-rounded">lightbulb</span><h3>Investment transfers</h3><p>When an asset is selected, the transaction is treated as a cash-to-asset transfer. It changes your holdings but is excluded from regular income and expense totals.</p></div><div class="hint-card"><span class="material-symbols-rounded">info</span><h3>About people</h3><p>People are saved as reusable counterparties. You can manage their names from the People section.</p><button class="btn btn-ghost btn-sm" type="button" data-page="users">Manage people <span class="material-symbols-rounded">arrow_forward</span></button></div></aside>
+          </div>
+        </section>
+
+        <section id="page-users" class="page-section">
+          <div class="page-heading heading-with-action"><div><p class="eyebrow">CONTACTS</p><h1>Contacts</h1><p class="page-description">Organize regular people, organizations, and one-time contacts.</p></div><button id="add-user-button" class="btn btn-primary" type="button"><span class="material-symbols-rounded">person_add</span>Add contact</button></div>
+          <article class="panel table-panel">
+            <div class="panel-heading"><div><h2>Contact type colors</h2><p>Choose a color for each category. These preferences are saved on this device.</p></div><button id="reset-contact-colors" class="btn btn-ghost btn-sm" type="button"><span class="material-symbols-rounded">restart_alt</span>Reset colors</button></div>
+            <div class="contact-color-settings">
+              <label class="contact-color-option" for="contact-color-1"><span>Regular people</span><input id="contact-color-1" type="color" value="#60a5fa" aria-label="Regular people color"></label>
+              <label class="contact-color-option" for="contact-color-2"><span>Organizations &amp; businesses</span><input id="contact-color-2" type="color" value="#c084fc" aria-label="Organizations and businesses color"></label>
+              <label class="contact-color-option" for="contact-color-3"><span>One-time people</span><input id="contact-color-3" type="color" value="#fbbf24" aria-label="One-time people color"></label>
+            </div>
+          </article>
+          <article class="panel table-panel">
+            <div class="table-toolbar">
+              <div class="search-box"><span class="material-symbols-rounded">search</span><input id="contact-search" class="input input-bordered input-sm" type="search" placeholder="Search contacts..."></div>
+              <div class="toolbar-filters"><select id="contact-type-filter" class="select select-bordered select-sm" aria-label="Filter contacts by type"><option value="all">All contact types</option><option value="1">Regular people</option><option value="2">Organizations &amp; businesses</option><option value="3">One-time people</option></select></div>
+            </div>
+            <div class="panel-heading"><div><h2>Saved contacts</h2><p id="user-count-label">0 contacts</p></div></div>
+            <div id="users-table" class="table-wrap"></div>
+          </article>
+        </section>
+
+        <section id="page-overview" class="page-section">
+          <div class="page-heading"><p class="eyebrow">ANALYTICS</p><h1>Financial overview</h1><p class="page-description">A detailed breakdown of your net worth and tracked assets.</p></div>
+          <div class="metrics-grid overview-metrics"><article class="metric-card"><div class="metric-top"><span>Net worth</span><span class="metric-icon"><span class="material-symbols-rounded">account_balance</span></span></div><strong id="overview-total-irt" class="metric-value">—</strong><span class="metric-foot">Toman</span></article><article class="metric-card"><div class="metric-top"><span>Net worth</span><span class="metric-icon"><span class="material-symbols-rounded">currency_exchange</span></span></div><strong id="overview-total-usdt" class="metric-value">—</strong><span class="metric-foot">USD equivalent</span></article><article class="metric-card"><div class="metric-top"><span>Average monthly cash flow</span><span class="metric-icon icon-green"><span class="material-symbols-rounded">calendar_month</span></span></div><strong id="overview-average" class="metric-value">—</strong><span class="metric-foot">Toman per active month</span></article></div>
+          <div class="overview-grid"><article class="panel"><div class="panel-heading"><div><h2>Holdings &amp; market prices</h2><p>Current valuation of recorded assets</p></div></div><div id="overview-holdings" class="breakdown-list"></div></article><article class="panel"><div class="panel-heading"><div><h2>Net worth breakdown</h2><p>How your current net worth is calculated</p></div></div><div id="overview-breakdown" class="breakdown-list"></div></article></div>
+          <article class="panel"><div class="panel-heading"><div><h2>Monthly cash flow</h2><p>Regular cash flow by month, excluding investment transfers.</p></div></div><div id="monthly-overview-table" class="table-wrap"></div></article>
+        </section>
+
+        <section id="page-data" class="page-section">
+          <div class="page-heading"><p class="eyebrow">PORTABILITY</p><h1>Import &amp; export</h1><p class="page-description">Move your ledger between this application and supported file formats.</p></div>
+          <div class="data-tools-grid">
+            <article class="panel data-tool-card"><div class="data-tool-icon"><span class="material-symbols-rounded">file_upload</span></div><h2>Import transactions</h2><p>Import an existing ledger and append its transactions to your current database.</p><button id="import-button" class="btn btn-primary" type="button"><span class="material-symbols-rounded">upload_file</span>Choose file to import</button><div class="supported-formats"><strong>Supported formats</strong><span>TXT · CSV · JSON · TOML · YAML · SQL · SQLite</span></div><div id="import-result" class="operation-result hidden"></div></article>
+            <article class="panel data-tool-card"><div class="data-tool-icon export-icon"><span class="material-symbols-rounded">file_download</span></div><h2>Export transactions</h2><p>Save the selected year's transactions or create a full SQL database dump.</p><div class="export-format-grid"><button class="export-format" type="button" data-export="csv"><span class="material-symbols-rounded">table_view</span><strong>CSV</strong><small>Spreadsheet</small></button><button class="export-format" type="button" data-export="json"><span class="material-symbols-rounded">data_object</span><strong>JSON</strong><small>Structured data</small></button><button class="export-format" type="button" data-export="txt"><span class="material-symbols-rounded">description</span><strong>TXT</strong><small>Ledger format</small></button><button class="export-format" type="button" data-export="toml"><span class="material-symbols-rounded">code</span><strong>TOML</strong><small>Configuration</small></button><button class="export-format" type="button" data-export="yaml"><span class="material-symbols-rounded">format_align_left</span><strong>YAML</strong><small>Readable data</small></button><button class="export-format" type="button" data-export="sql"><span class="material-symbols-rounded">database</span><strong>SQL</strong><small>Full database</small></button></div><div id="export-result" class="operation-result hidden"></div><div class="database-backup"><div class="database-backup-copy"><strong>Full data backup</strong><p>Creates a verified, password-protected archive of your SQLite ledger, contacts, and starting balances.</p><small>Use a unique password and keep it somewhere separate from the backup file.</small></div><button id="backup-button" class="btn btn-outline" type="button"><span class="material-symbols-rounded" aria-hidden="true">enhanced_encryption</span>Create encrypted backup</button></div><div id="backup-result" class="operation-result hidden" role="status" aria-live="polite"></div><div class="database-backup database-restore"><div class="database-backup-copy"><strong>Restore from backup</strong><p>Validate a Saldo backup, review its contents, then replace the current ledger and opening balances.</p><small>Saldo creates an emergency recovery point before replacing your local data.</small></div><button id="restore-button" class="btn btn-outline" type="button"><span class="material-symbols-rounded" aria-hidden="true">restore</span>Restore backup</button></div><div id="restore-result" class="operation-result hidden" role="status" aria-live="polite"></div></article>
+          </div>
+          <div class="privacy-note"><span class="material-symbols-rounded">lock</span><p><strong>Your data stays local.</strong> The SQLite database and starting-balance settings are stored in your operating-system user-data directory, not inside this project folder.</p></div>
+        </section>
+
+        <footer class="app-footer"><span><span data-product-name>Personal Finance</span> <span id="footer-version">v1.1.0</span></span><span>Personal finance, thoughtfully organized.</span></footer>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="user-dialog" class="modal">
+    <form id="user-form" class="modal-box" method="dialog">
+      <div class="modal-heading"><div><h3 id="user-dialog-title">Add contact</h3><p id="user-dialog-description">Save a reusable sender or recipient.</p></div><button class="icon-button" type="button" data-close-dialog="user-dialog" aria-label="Close"><span class="material-symbols-rounded">close</span></button></div>
+      <input id="user-id" type="hidden">
+      <label class="form-control"><span class="label-text">Name <b>*</b></span><input id="user-name" class="input input-bordered" maxlength="100" required placeholder="Enter a name"></label>
+      <label class="form-control"><span class="label-text">Contact type</span><select id="user-contact-type" class="select select-bordered"><option value="1">Regular person</option><option value="2">Organization / business</option><option value="3">One-time person</option></select></label>
+      <div class="modal-actions"><button class="btn btn-ghost" type="button" data-close-dialog="user-dialog">Cancel</button><button class="btn btn-primary" type="submit">Save contact</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="confirm-dialog" class="modal">
+    <div class="modal-box"><div class="modal-heading"><div><h3 id="confirm-title">Are you sure?</h3><p id="confirm-message">This action cannot be undone.</p></div><button class="icon-button" type="button" data-close-dialog="confirm-dialog" aria-label="Close"><span class="material-symbols-rounded">close</span></button></div><div class="modal-actions"><button class="btn btn-ghost" type="button" data-close-dialog="confirm-dialog">Cancel</button><button id="confirm-action" class="btn btn-error" type="button">Delete</button></div></div>
+  </dialog>
+
+  <dialog id="backup-password-dialog" class="modal" aria-labelledby="backup-password-title">
+    <form id="backup-password-form" class="modal-box" novalidate>
+      <div class="modal-heading">
+        <div><h3 id="backup-password-title">Protect your backup</h3><p>Create a password that will be required to open this backup on any device.</p></div>
+        <button class="icon-button" type="button" data-close-dialog="backup-password-dialog" aria-label="Close"><span class="material-symbols-rounded">close</span></button>
+      </div>
+      <label class="form-control"><span class="label-text">Backup password</span><input id="backup-password" class="input input-bordered" type="password" minlength="12" maxlength="128" autocomplete="new-password" required placeholder="At least 12 characters"></label>
+      <label class="form-control"><span class="label-text">Confirm password</span><input id="backup-password-confirm" class="input input-bordered" type="password" minlength="12" maxlength="128" autocomplete="new-password" required placeholder="Enter the same password again"></label>
+      <p class="restore-warning" role="note">Saldo cannot recover a forgotten backup password. Keep it in a separate, private place. Your password is not saved by the app.</p>
+      <div id="backup-password-result" class="operation-result hidden" role="status" aria-live="polite"></div>
+      <div class="modal-actions"><button class="btn btn-ghost" type="button" data-close-dialog="backup-password-dialog">Cancel</button><button id="backup-create-button" class="btn btn-primary" type="submit">Encrypt and save</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="restore-password-dialog" class="modal" aria-labelledby="restore-password-title">
+    <form id="restore-password-form" class="modal-box" novalidate>
+      <div class="modal-heading">
+        <div><h3 id="restore-password-title">Unlock encrypted backup</h3><p id="restore-password-filename" class="restore-password-filename">Selected encrypted backup</p></div>
+        <button class="icon-button" type="button" data-close-dialog="restore-password-dialog" aria-label="Close"><span class="material-symbols-rounded">close</span></button>
+      </div>
+      <label class="form-control"><span class="label-text">Backup password</span><input id="restore-password" class="input input-bordered" type="password" maxlength="128" autocomplete="off" required placeholder="Enter the backup password"></label>
+      <p class="restore-warning" role="note">The password is used only to decrypt this backup for validation and restore. It is not stored in Saldo.</p>
+      <div id="restore-password-result" class="operation-result hidden" role="status" aria-live="polite"></div>
+      <div class="modal-actions"><button id="restore-password-cancel" class="btn btn-ghost" type="button">Cancel</button><button id="restore-password-submit" class="btn btn-primary" type="submit">Unlock and validate</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="restore-dialog" class="modal" aria-labelledby="restore-dialog-title" aria-describedby="restore-dialog-description">
+    <div class="modal-box restore-modal-box">
+      <div class="modal-heading">
+        <div><h3 id="restore-dialog-title">Review backup before restoring</h3><p id="restore-dialog-description">The archive passed its integrity checks. Review the contents before continuing.</p></div>
+        <button class="icon-button" type="button" data-close-dialog="restore-dialog" aria-label="Close"><span class="material-symbols-rounded">close</span></button>
+      </div>
+      <dl class="restore-preview">
+        <div><dt>Backup file</dt><dd id="restore-preview-filename">—</dd></div>
+        <div><dt>Created</dt><dd id="restore-preview-created">—</dd></div>
+        <div><dt>Application version</dt><dd id="restore-preview-version">—</dd></div>
+        <div><dt>Integrity</dt><dd id="restore-preview-integrity">—</dd></div>
+        <div><dt>Transactions</dt><dd id="restore-preview-transactions">—</dd></div>
+        <div><dt>Contacts</dt><dd id="restore-preview-contacts">—</dd></div>
+        <div><dt>Opening balance · Toman</dt><dd id="restore-preview-irt">—</dd></div>
+        <div><dt>Opening balance · USD</dt><dd id="restore-preview-usd">—</dd></div>
+        <div><dt>Opening balance · USDT</dt><dd id="restore-preview-usdt">—</dd></div>
+      </dl>
+      <p class="restore-warning" role="alert">Restoring replaces the current transactions, contacts, and opening balances. Saldo first creates an emergency recovery snapshot of the current data. Do not close the application during this operation.</p>
+      <div class="modal-actions"><button id="restore-cancel-button" class="btn btn-ghost" type="button" data-close-dialog="restore-dialog">Cancel</button><button id="restore-confirm-button" class="btn btn-error" type="button">Replace current data</button></div>
+    </div>
+  </dialog>
+
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>

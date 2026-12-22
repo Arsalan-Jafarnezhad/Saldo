@@ -1,0 +1,104 @@
+/* Tailwind CSS v4 + daisyUI source. Run `npm run build:css` from the repository root. */
+@import "material-symbols/rounded.css";
+@import "tailwindcss";
+@plugin "daisyui" {
+    themes:
+        dark --default,
+        light;
+    logs: false;
+}
+@source "../../index.html";
+@source "../scripts/app.js";
+
+@plugin "daisyui/theme" {
+    name: "dark";
+    default: true;
+    prefersdark: true;
+    color-scheme: dark;
+    --color-base-100: oklch(17% 0.025 260);
+    --color-base-200: oklch(14% 0.022 260);
+    --color-base-300: oklch(24% 0.028 260);
+    --color-base-content: oklch(92% 0.015 250);
+    --color-primary: oklch(70% 0.16 265);
+    --color-primary-content: oklch(15% 0.035 265);
+    --color-secondary: oklch(73% 0.11 195);
+    --color-secondary-content: oklch(15% 0.025 195);
+    --color-accent: oklch(76% 0.14 175);
+    --color-accent-content: oklch(16% 0.025 175);
+    --color-neutral: oklch(24% 0.025 260);
+    --color-neutral-content: oklch(90% 0.012 250);
+    --color-info: oklch(73% 0.12 235);
+    --color-success: oklch(73% 0.14 160);
+    --color-warning: oklch(80% 0.13 80);
+    --color-error: oklch(70% 0.16 25);
+    --radius-box: 1rem;
+    --radius-field: 0.7rem;
+    --radius-selector: 0.7rem;
+}
+
+@plugin "daisyui/theme" {
+    name: "light";
+    default: false;
+    prefersdark: false;
+    color-scheme: light;
+    --color-base-100: oklch(99% 0.006 250);
+    --color-base-200: oklch(96% 0.008 250);
+    --color-base-300: oklch(92% 0.012 250);
+    --color-base-content: oklch(24% 0.03 260);
+    --color-primary: oklch(54% 0.19 263);
+    --color-primary-content: oklch(99% 0.005 260);
+    --color-secondary: oklch(52% 0.12 195);
+    --color-secondary-content: oklch(99% 0.005 195);
+    --color-accent: oklch(52% 0.13 175);
+    --color-accent-content: oklch(99% 0.005 175);
+    --color-neutral: oklch(35% 0.03 260);
+    --color-neutral-content: oklch(98% 0.005 250);
+    --color-info: oklch(54% 0.15 235);
+    --color-info-content: oklch(99% 0.005 235);
+    --color-success: oklch(52% 0.15 160);
+    --color-success-content: oklch(99% 0.005 160);
+    --color-warning: oklch(78% 0.14 80);
+    --color-warning-content: oklch(25% 0.05 70);
+    --color-error: oklch(58% 0.18 25);
+    --color-error-content: oklch(99% 0.005 25);
+    --radius-selector: 0.7rem;
+    --radius-field: 0.7rem;
+    --radius-box: 1rem;
+    --size-selector: 0.25rem;
+    --size-field: 0.25rem;
+    --border: 1px;
+    --depth: 1;
+    --noise: 0;
+}
+
+@theme {
+    --font-sans: "Segoe UI", "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+.material-symbols-rounded {
+    font-family:
+        "Material Symbols Rounded Variable", "Material Symbols Rounded",
+        sans-serif;
+    font-weight: 500;
+    font-style: normal;
+    font-size: 1.25rem;
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    display: inline-block;
+    white-space: nowrap;
+    word-wrap: normal;
+    direction: ltr;
+    font-feature-settings: "liga";
+    -webkit-font-feature-settings: "liga";
+    -webkit-font-smoothing: antialiased;
+    font-variation-settings:
+        "FILL" 0,
+        "wght" 500,
+        "GRAD" 0,
+        "opsz" 24;
+}
+@font-face {
+    font-family: IranSans;
+    src: url("../../fonts/IranSans.ttf");
+}

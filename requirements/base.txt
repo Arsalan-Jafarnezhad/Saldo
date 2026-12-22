@@ -1,0 +1,6 @@
+# Runtime dependencies
+pywebview
+httpx
+PyYAML
+tomli_w
+cryptography

@@ -1,0 +1,248 @@
+/*
+ * Saldo design tokens.
+ *
+ * Keep component styles semantic: consume these variables instead of adding
+ * new one-off color, radius, spacing, or shadow literals. Dark is the only
+ * selectable theme in this release. A staged light palette lives in
+ * light-theme.css and remains unavailable until visual and vendor audits finish.
+ */
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --saldo-surface-canvas: #090d18;
+  --saldo-surface-sidebar: #0c1220;
+  --saldo-surface-panel: #101827;
+  --saldo-surface-raised: #131e30;
+  --saldo-surface-subtle: #121c2b;
+  --saldo-surface-input: #0b1421;
+  --saldo-surface-overlay: rgba(3, 7, 14, .72);
+
+  /* Content */
+  --saldo-text-primary: #e7edf7;
+  --saldo-text-strong: #eff4fc;
+  --saldo-text-secondary: #a5b1c3;
+  --saldo-text-muted: #8492a8;
+  --saldo-text-subtle: #718198;
+  --saldo-text-on-accent: #ffffff;
+
+  /* Borders and interaction */
+  --saldo-border-subtle: #202d40;
+  --saldo-border-strong: #26364b;
+  --saldo-accent: #5795ff;
+  --saldo-accent-strong: #6ba3ff;
+  --saldo-accent-soft: rgba(87, 149, 255, .13);
+  --saldo-focus-ring: rgba(87, 149, 255, .18);
+  --saldo-focus-outline: #8db7ff;
+  --saldo-focus-outline-width: 2px;
+  --saldo-focus-outline-offset: 2px;
+  --saldo-selection-background: rgba(87, 149, 255, .28);
+  --saldo-selection-foreground: #ffffff;
+
+  /* Supporting text tuned for readable contrast on dark surfaces. */
+  --saldo-text-caption: #91a0b6;
+  --saldo-text-placeholder: #91a0b6;
+
+  /* DaisyUI success foreground: explicit WCAG AA contrast on its success fill. */
+  --color-success-content: oklch(35% .077 168.94);
+
+  /* Semantic states and data visualization */
+  --saldo-success: #39c98a;
+  --saldo-success-soft: rgba(57, 201, 138, .10);
+  --saldo-danger: #f1737b;
+  --saldo-danger-soft: rgba(241, 115, 123, .10);
+  --saldo-warning: #e5a84b;
+  --saldo-purple: #a78bfa;
+  --saldo-chart-positive-start: #41d79c;
+  --saldo-chart-positive-end: #209b75;
+  --saldo-chart-negative-start: #f1888e;
+  --saldo-chart-negative-end: #bc505f;
+
+
+  /* App shell and dashboard role tokens (Patch 13). Values preserve the
+     current dark-theme rendering while moving component colors out of rules. */
+  --saldo-brand-mark-start: #4a8fff;
+  --saldo-brand-mark-end: #2866d9;
+  --saldo-brand-mark-shadow: rgba(46, 112, 230, .24);
+  --saldo-text-brand-caption: #7396cb;
+  --saldo-text-sidebar-section: #586982;
+
+  --saldo-icon-navigation: #8291a8;
+  --saldo-text-navigation-hover: #edf3ff;
+  --saldo-surface-navigation-hover: rgba(255, 255, 255, .035);
+  --saldo-text-navigation-active: #eaf2ff;
+  --saldo-text-navigation-count: #92a2ba;
+  --saldo-surface-navigation-count: #1a273b;
+  --saldo-border-sidebar-status: #1c2b3b;
+  --saldo-surface-subtle-overlay: rgba(255, 255, 255, .018);
+  --saldo-indicator-neutral: #8995a7;
+  --saldo-indicator-neutral-halo: rgba(137, 149, 167, .1);
+  --saldo-indicator-warning-halo: rgba(229, 168, 75, .1);
+  --saldo-icon-social: #8193ae;
+  --saldo-surface-social-hover: #1d3557;
+  --saldo-text-sidebar-footer: #627189;
+
+  --saldo-surface-topbar: rgba(10, 15, 27, .82);
+  --saldo-text-breadcrumb: #728198;
+  --saldo-icon-breadcrumb: #43536b;
+  --saldo-text-breadcrumb-current: #e2eaf6;
+  --saldo-text-year-picker: #8394ad;
+  --saldo-text-year-value: #e3ebf8;
+  --saldo-text-eyebrow: #649bfa;
+  --saldo-text-price-status: #96a4b9;
+
+  --saldo-surface-metric-start: #121c2c;
+  --saldo-shadow-metric: rgba(0, 0, 0, .08);
+  --saldo-border-metric-primary: rgba(87, 149, 255, .32);
+  --saldo-surface-metric-primary-start: rgba(35, 75, 137, .35);
+  --saldo-surface-metric-primary-end: #111b2a;
+  --saldo-text-metric-label: #9ba9bc;
+  --saldo-icon-metric: #75a8ff;
+  --saldo-text-metric-value: #f0f5fc;
+  --saldo-text-panel-heading: #e8eef8;
+  --saldo-text-panel-description: #75849a;
+  --saldo-icon-panel-heading: #7185a3;
+
+  --saldo-text-chart-axis: #8b9ab0;
+  --saldo-border-chart-baseline: #3a4a60;
+  --saldo-border-chart-gridline: rgba(138, 158, 188, .16);
+  --saldo-text-chart-month: #8493a9;
+  --saldo-text-chart-legend: #78879d;
+  --saldo-text-holding-primary: #e4ebf5;
+  --saldo-text-holding-secondary: #78879e;
+  --saldo-text-price-line: #8291a6;
+  --saldo-text-price-value: #c9d5e6;
+  --saldo-chart-usdt: #568ff3;
+
+  /* Form controls and transaction tables (Patch 14). */
+  --saldo-icon-search: #77879e;
+  --saldo-surface-control: #0d1522;
+  --saldo-border-control: #253349;
+  --saldo-text-table-cell: #a9b6c8;
+  --saldo-border-table-row: rgba(39,53,74,.65);
+  --saldo-text-table-date: #8898af;
+  --saldo-text-table-description: #d5deeb;
+  --saldo-text-amount-income: #4bd19a;
+  --saldo-text-amount-expense: #f17e87;
+  --saldo-text-pill-income: #59d5a2;
+  --saldo-text-pill-expense: #f18a91;
+  --saldo-icon-table-action: #8598b4;
+  --saldo-text-table-action-hover: #a9c9ff;
+  --saldo-surface-table-action-hover: rgba(87,149,255,.12);
+  --saldo-text-table-empty: #74839a;
+  --saldo-text-empty-state: #8a99af;
+  --saldo-text-empty-state-heading: #dce5f2;
+  --saldo-icon-form-section: #6ea5ff;
+  --saldo-text-optional-label: #8b9bb1;
+  --saldo-surface-optional-label: #1c293a;
+  --saldo-border-type-option: #27364b;
+  --saldo-text-type-option: #aab7c9;
+  --saldo-border-type-option-selected: rgba(87,149,255,.55);
+  --saldo-surface-type-option-selected: rgba(87,149,255,.08);
+  --saldo-text-type-option-selected: #dce9ff;
+  --saldo-border-income-option-selected: rgba(57,201,138,.45);
+  --saldo-surface-income-option-selected: rgba(57,201,138,.06);
+  --saldo-text-form-label: #a4b1c4;
+  --saldo-text-required: #f07d87;
+  --saldo-border-input-control: #2a3a51;
+  --saldo-outline-input-focus: rgba(87,149,255,.12);
+  --saldo-text-input-placeholder: var(--saldo-text-placeholder);
+  --saldo-text-input-suffix: #71829b;
+  --saldo-surface-hint-card-start: #121f33;
+  --saldo-icon-hint-card: #76a8ff;
+  --saldo-text-hint-card-heading: #e1eaf6;
+  --saldo-text-person: #d7e1ef;
+  --saldo-icon-person-avatar: #9ec1ff;
+  --saldo-border-breakdown-row: rgba(39,53,74,.6);
+  --saldo-text-breakdown-label: #93a2b7;
+  --saldo-text-breakdown-value: #dce5f1;
+  --saldo-border-breakdown-total: #40516a;
+  --saldo-text-breakdown-total: #8bb7ff;
+  --saldo-text-export-card-title: #e5edf8;
+  --saldo-text-export-card-description: #8796ac;
+  --saldo-text-supported-formats-title: #a7b5c8;
+  --saldo-text-supported-formats: #73839b;
+  --saldo-text-export-format: #a7b6ca;
+  --saldo-surface-export-format: #0d1624;
+  --saldo-border-export-format-hover: #477ed0;
+  --saldo-surface-export-format-hover: #13243a;
+  --saldo-icon-export-format: #80aaff;
+  --saldo-text-export-format-title: #d9e3f1;
+  --saldo-text-export-format-meta: #71829b;
+  --saldo-text-operation-success: #78dbb1;
+  --saldo-text-operation-warning: #f1c67c;
+  --saldo-text-operation-error: #ff9da3;
+  --saldo-text-operation-neutral: #91a5c2;
+  --saldo-surface-operation-neutral: rgba(87,149,255,.1);
+  --saldo-border-dialog: #31425a;
+  --saldo-surface-dialog: #121d2d;
+  --saldo-text-dialog-description: #8494ab;
+  --saldo-text-toast: #d9e4f3;
+  --saldo-surface-toast: #172437;
+  --saldo-icon-toast-success: #53d19e;
+  --saldo-icon-toast-error: #fa858b;
+  --saldo-icon-toast-warning: #e8bb65;
+  --saldo-shadow-toast: 0 12px 35px rgba(0,0,0,.3);
+  --saldo-border-spinner: rgba(255,255,255,.28);
+
+  /* Secondary accents, responsive overlays, and legacy shell details (Patch 15). */
+  --saldo-surface-icon-positive: rgba(57,201,138,.11);
+  --saldo-surface-icon-negative: rgba(241,115,123,.11);
+  --saldo-text-metric-foot: #728199;
+  --saldo-asset-usdt: #52c7b0;
+  --saldo-surface-asset-usdt: rgba(82,199,176,.12);
+  --saldo-asset-gold: #e8bb65;
+  --saldo-surface-asset-gold: rgba(232,187,101,.12);
+  --saldo-text-action-danger-hover: #ff9399;
+  --saldo-text-data-tool-icon: #83b1ff;
+  --saldo-icon-export: #5dd6a4;
+  --saldo-surface-privacy-note: rgba(87,149,255,.045);
+  --saldo-icon-privacy-note: #78aaff;
+  --saldo-text-privacy-note: #8495ac;
+  --saldo-text-privacy-note-strong: #c8d9f2;
+  --saldo-text-app-footer: #5e6d83;
+  --saldo-text-app-footer-secondary: #7186a5;
+  --saldo-icon-button: #9cacbf;
+  --saldo-surface-icon-button: #111a29;
+  --saldo-border-icon-button-hover: #3d5d88;
+  --saldo-shadow-sidebar-drawer: 15px 0 45px rgba(0,0,0,.24);
+  --saldo-surface-sidebar-backdrop: rgba(0,0,0,.54);
+  --saldo-text-sidebar-footer-primary: #91a1b8;
+  --saldo-text-sidebar-footer-secondary: #a8b8cf;
+
+    /* Typography */
+  --saldo-font-family: Inter, "Segoe UI", sans-serif;
+  --saldo-font-size-xs: 0.6875rem;
+  --saldo-font-size-sm: 0.75rem;
+  --saldo-font-size-md: 0.875rem;
+  --saldo-line-height-normal: 1.5;
+
+  /* Spacing and shape */
+  --saldo-space-1: 0.25rem;
+  --saldo-space-2: 0.5rem;
+  --saldo-space-3: 0.75rem;
+  --saldo-space-4: 1rem;
+  --saldo-space-5: 1.25rem;
+  --saldo-space-6: 1.5rem;
+  --saldo-radius-sm: 0.5rem;
+  --saldo-radius-md: 0.75rem;
+  --saldo-radius-lg: 0.875rem;
+  --saldo-radius-xl: 1rem;
+
+  /* Elevation and motion */
+  --saldo-shadow-panel: 0 8px 24px rgba(0, 0, 0, .06);
+  --saldo-shadow-dialog: 0 12px 35px rgba(0, 0, 0, .30);
+  --saldo-transition-fast: 160ms ease;
+  --saldo-transition-normal: 200ms ease;
+}
+
+/* Explicit paper palette used only by the transaction-detail print view. */
+@media print {
+  :root {
+    --saldo-print-border: #ddd;
+    --saldo-print-surface: #fff;
+    --saldo-print-surface-muted: #f5f5f5;
+    --saldo-print-text: #111;
+  }
+}
